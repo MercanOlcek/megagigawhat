@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>megagigahwat</title>
+  {{style}}
+  <style>
+    body { background:#282a36; color:#f8f8f2; font:1rem/1.5 system-ui,sans-serif; margin:0; }
+    main { width:min(90%,700px); margin:clamp(3rem,14vh,10rem) auto; }
+    h1 { font-size:clamp(2rem,7vw,3rem); letter-spacing:-.05em; margin:0; }
+    p { color:#d6d6e2; margin:.5rem 0 2rem; }
+    .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+    label { font-size:.92rem; }
+    input { display:block; width:100%; box-sizing:border-box; margin-top:.5rem; padding:.85rem;
+            color:inherit; background:#44475a; border:none; border-radius:.65rem; font:1.1rem system-ui; }
+    input:focus { outline:2px solid #bd93f9; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>megagigahwat</h1>
+    <p>Dosya boyutunu ve bağlantı hızını gir. Sonuç otomatik güncellenir.</p>
+    <div class="inputs">
+      <label>Veri boyutu (TB)<input id="tb" type="number" min="0" step="any" value="1" required></label>
+      <label>Bağlantı hızı (Mbit/s)<input id="mbit" type="number" min="0" step="any" value="100" required></label>
+    </div>
+    <section class="sonuc">
+      Tahmini transfer süresi
+      <strong id="duration" aria-live="polite">{{duration}}</strong>
+    </section>
+  </main>
+  <script>
+    const result = document.querySelector('#duration');
+    const size = document.querySelector('#tb');
+    const speed = document.querySelector('#mbit');
+    let timer, request;
+    document.querySelector('.inputs').addEventListener('input', () => {
+      clearTimeout(timer);
+      request?.abort();
+      if (!size.validity.valid || !(speed.valueAsNumber > 0)) {
+        result.textContent = 'Boyut negatif olamaz, hız sıfırdan büyük olmalı.';
+        return;
+      }
+      result.textContent = 'Hesaplanıyor…';
+      timer = setTimeout(async () => {
+        request = new AbortController();
+        const query = new URLSearchParams({tb: size.value, mbit: speed.value});
+        try {
+          const response = await fetch('/sure?' + query, {signal: request.signal});
+          if (!response.ok && response.status !== 400) throw new Error();
+          result.textContent = await response.text();
+        } catch (error) {
+          if (error.name !== 'AbortError') result.textContent = 'Hesaplama başarısız. Tekrar deneyin.';
+        }
+      }, 200);
+    });
+  </script>
+</body>
+</html>
