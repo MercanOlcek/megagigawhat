@@ -1,0 +1,20 @@
+<style>
+[data-testid="stToolbar"], [data-testid="stMainMenu"], .stDeployButton, #MainMenu { display: none !important; }
+
+.sonuc {
+    margin-top: .75rem;
+    padding: clamp(1.25rem, 5vw, 2rem);
+    border-radius: 20px;
+    color: #8be9fd;
+    background:
+        repeating-radial-gradient(circle at 105% 110%, transparent 0 15px, #bd93f91a 16px 17px),
+        linear-gradient(115deg, #37394c 40%, #514066);
+}
+.sonuc strong {
+    display: block;
+    color: #f8f8f2;
+    font-size: clamp(1.55rem, 4vw, 2.15rem);
+    letter-spacing: -.035em;
+    margin-top: .45rem;
+}
+</style>
